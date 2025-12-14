@@ -5,6 +5,7 @@ import lombok.SneakyThrows;
 
 /**
  * Класс для вывода четных или нечетных чисел
+ * lock - объект для синхронизации
  */
 @RequiredArgsConstructor
 public class NumberPrinter implements Runnable {
@@ -20,13 +21,19 @@ public class NumberPrinter implements Runnable {
     public void run() {
         synchronized (lock) {
             while (number <= maxNumber) {
-                if ((number % 2 == 0) != sendEven) {
+                while ((number % 2 == 0) != sendEven) {
                     lock.wait();
+                }
+
+                if (number > maxNumber) {
+                    lock.notifyAll();
+                    return;
                 }
 
                 System.out.printf("Thread: %s\t Even: %s \tNumber: %d\n",
                         Thread.currentThread().getName(), sendEven, number);
                 number++;
+
                 lock.notifyAll();
             }
         }
